@@ -1,0 +1,5 @@
+Feature_Set,Feature_Count,MAE,R2
+All 13 features,13,258.6592,0.9432
+Without raw hour,12,258.2531,0.9434
+Without cyclical hour,11,260.1392,0.9429
+Without all hour features,10,1548.9915,0.1577
