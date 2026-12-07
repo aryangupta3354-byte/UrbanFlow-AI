@@ -4,28 +4,29 @@ Machine learning-based urban traffic volume estimation using temporal and weathe
 
 **Author:** Aryan Gupta  
 **Affiliation:** A.C. Patil College of Engineering, Kharghar  
-**Project version:** 2.0  
+**Version:** 2.0  
 **Status:** Experimental research project
 
 ## Overview
 
-UrbanFlow AI explores regression models for estimating traffic volume from timestamp-related and weather-related features. The current implementation performs **same-hour traffic-volume estimation**; it is not a future-hour forecasting system.
+UrbanFlow AI studies regression models for estimating traffic volume from calendar/time and weather features associated with the same recorded timestamp. **This is same-hour estimation, not future-hour traffic forecasting.**
 
-The project uses the [Metro Interstate Traffic Volume dataset](https://archive.ics.uci.edu/dataset/492/metro+interstate+traffic+volume) from the UCI Machine Learning Repository.
+The project uses the [Metro Interstate Traffic Volume dataset](https://archive.ics.uci.edu/dataset/492/metro+interstate+traffic+volume) from the UCI Machine Learning Repository (dataset ID 492).
 
-## Dataset and preprocessing
+## Current experiment
 
-- Original records: 48,204
-- Processed unique hourly timestamps: 40,575
-- Training records: 32,460
-- Test records: 8,115
-- Input features: 13
+| Item | Value |
+|---|---:|
+| Original dataset records | 48,204 |
+| Consolidated unique hourly timestamps | 40,575 |
+| Training records | 32,460 |
+| Test records | 8,115 |
+| Input features | 13 |
+| Gaps greater than one hour | 2,588 |
 
-Preprocessing included timestamp parsing, numeric conversion, removal of invalid timestamp/target rows, removal of exact duplicates, and consolidation of records sharing a timestamp. Traffic volume was retained after verifying that repeated timestamps did not have conflicting target values. Temperature and cloud coverage were aggregated using the median; rainfall and snowfall using the maximum.
+Repeated timestamps were consolidated after checking that their traffic-volume targets did not conflict. Temperature and cloud coverage were aggregated with the median; rainfall and snowfall with the maximum. These are documented preprocessing choices, not universal rules.
 
-The resulting time series contains 2,588 gaps greater than one hour. These gaps were not filled artificially.
-
-## Models evaluated
+## Models and observed results
 
 | Model | MAE | RMSE | R² |
 |---|---:|---:|---:|
@@ -34,51 +35,67 @@ The resulting time series contains 2,588 gaps greater than one hour. These gaps 
 | Extra Trees | 274.171 | 487.668 | 0.939 |
 | Tuned Extra Trees | 258.659 | 469.319 | 0.9432 |
 
-The tuned Extra Trees configuration was:
+Tuned Extra Trees parameters: `n_estimators=250`, `max_depth=12`, `min_samples_leaf=2`, `max_features=0.9`. The reported best training cross-validation MAE was 281.643.
 
-- `n_estimators=250`
-- `max_depth=12`
-- `min_samples_leaf=2`
-- `max_features=0.9`
+**Evaluation warning:** the chronological test partition was examined repeatedly during model comparison, hyperparameter evaluation, SHAP inspection, and feature ablation. The test results are therefore exploratory and should not be presented as an untouched, unbiased estimate of generalization performance.
 
-The reported tuned-model test metrics are the observed results from this experiment. The test set was examined repeatedly during model comparison and feature analysis, so these metrics should not be treated as an untouched, unbiased final estimate of generalization.
+## Explainability
 
-## Explainability and feature analysis
+SHAP analysis used a reproducible sample of 300 test rows. The largest mean absolute SHAP values were observed for `hour_cos`, `hour`, `is_weekend`, and `hour_sin`. SHAP describes model contributions, not causality. Correlated temporal features can share attribution.
 
-SHAP analysis was performed on a sample of 300 test records. Hour-related features, particularly `hour_cos`, showed the largest mean absolute SHAP values.
+## Repository structure
 
-Feature ablation indicated that removing all hour-related features substantially reduced performance. Chronological training-set cross-validation compared all 13 features against a 12-feature set without raw `hour`; the 13-feature set had a slightly lower mean CV MAE (281.643 vs. 282.003).
+```text
+UrbanFlow-AI/
+├── README.md
+├── requirements.txt
+├── notebooks/
+│   └── UrbanFlow_AI_V2_Final.ipynb
+├── research/
+│   └── UrbanFlow_AI_Research_Report.md
+├── data/
+│   └── README.md
+├── results/
+│   ├── urbanflow_model_comparison_v2.csv
+│   ├── urbanflow_feature_validation.csv
+│   └── urbanflow_shap_importance.csv
+└── images/
+    ├── urbanflow_shap_summary.png
+    └── urbanflow_shap_importance.png
+```
 
-SHAP values describe model contributions, not causal effects. Correlated time features may share attribution.
+## Run the project
 
-## Current limitations
+1. Open `notebooks/UrbanFlow_AI_V2_Final.ipynb` in Google Colab or Jupyter.
+2. Run cells from top to bottom.
+3. The notebook fetches the dataset from UCI using `ucimlrepo`.
+4. Generated CSVs and SHAP plots are saved in the `urbanflow_outputs/` directory.
 
-1. The task is same-hour estimation, not future traffic forecasting.
-2. The dataset contains missing hourly timestamps.
-3. The test set was reused for exploratory comparisons, which can introduce selection bias.
-4. Weather observations correspond to the target timestamp and may not be available in advance.
-5. The model has not been independently validated on another traffic dataset or deployed in a real traffic-management environment.
+See `requirements.txt` for dependencies. The dataset is not redistributed in this repository; the notebook fetches it from the UCI source.
 
-## Future work
+## Limitations
 
-- Develop leakage-aware one-hour-ahead and multi-hour-ahead forecasting experiments.
-- Add lagged traffic-volume features only after verifying timestamp intervals and prediction-time availability.
-- Use gap-aware chronological validation.
-- Evaluate on an independent traffic dataset.
-- Compare additional time-series and deep-learning approaches.
+- Same-hour estimation, not future forecasting.
+- The series contains gaps greater than one hour; missing hours were not filled.
+- The test partition was reused for exploratory analysis, creating possible selection bias.
+- Same-timestamp weather observations may not be available in advance in a real forecasting setting.
+- SHAP importance is not causal evidence.
+- No independent external traffic dataset has been used for validation yet.
 
-## Repository contents
+## Next research steps
 
-Project notebooks, result tables, explainability plots, and the full research report will be added as they are prepared and verified. The dataset itself is not redistributed here; use the UCI source linked above and follow its terms.
+- Define an explicit forecast horizon and shift the target accordingly.
+- Use only predictors available at prediction time.
+- Build lag features only after checking timestamp continuity.
+- Adopt gap-aware, nested chronological validation and reserve a final untouched test period.
+- Evaluate on a separate traffic dataset.
 
-## Tools
+## References
 
-- Python
-- pandas and NumPy
-- scikit-learn
-- SHAP
-- Google Colab
+1. UCI Machine Learning Repository, [Metro Interstate Traffic Volume](https://archive.ics.uci.edu/dataset/492/metro+interstate+traffic+volume).
+2. scikit-learn documentation: https://scikit-learn.org/
+3. SHAP documentation: https://shap.readthedocs.io/
 
-## Research integrity note
+---
 
 This repository documents an experimental academic project. Reported metrics are not a claim of real-world deployment readiness or future forecasting accuracy.
