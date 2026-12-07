@@ -57,11 +57,12 @@ UrbanFlow-AI/
 │   └── README.md
 ├── results/
 │   ├── urbanflow_model_comparison_v2.csv
+│   ├── urbanflow_model_comparison_with_tuned_v2.csv
 │   ├── urbanflow_feature_validation.csv
+│   ├── urbanflow_ablation_results.csv
 │   └── urbanflow_shap_importance.csv
 └── images/
-    ├── urbanflow_shap_summary.png
-    └── urbanflow_shap_importance.png
+    └── README.md (instructions to regenerate SHAP plots)
 ```
 
 ## Run the project
