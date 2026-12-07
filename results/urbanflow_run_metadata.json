@@ -1,0 +1,40 @@
+{
+  "project": "UrbanFlow AI",
+  "version": "2.0",
+  "author": "Aryan Gupta",
+  "affiliation": "A.C. Patil College of Engineering, Kharghar",
+  "task_scope": "same-hour estimation; not future forecasting",
+  "original_records": 48204,
+  "processed_timestamps": 40575,
+  "train_rows": 32460,
+  "test_rows": 8115,
+  "features": [
+    "hour",
+    "day_of_week",
+    "month",
+    "is_weekend",
+    "temp_C",
+    "clouds_all",
+    "rain_1h",
+    "snow_1h",
+    "is_holiday",
+    "hour_sin",
+    "hour_cos",
+    "day_sin",
+    "day_cos"
+  ],
+  "gaps_greater_than_one_hour": 2588,
+  "best_parameters": {
+    "model__n_estimators": 250,
+    "model__min_samples_leaf": 2,
+    "model__max_features": 0.9,
+    "model__max_depth": 12
+  },
+  "training_cv_mae": 281.642675938797,
+  "exploratory_test_metrics": {
+    "MAE": 258.6592301251391,
+    "RMSE": 469.31946546250003,
+    "R2": 0.9432486360822406
+  },
+  "evaluation_warning": "Test partition reused for exploratory analysis."
+}
